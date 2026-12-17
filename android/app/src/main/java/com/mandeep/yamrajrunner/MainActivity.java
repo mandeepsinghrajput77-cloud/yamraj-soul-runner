@@ -12,15 +12,24 @@ public class MainActivity extends BridgeActivity {
     private static final String GAME_ID = "800540512";
     private static final String INTER_ID = "BP_Interstitial_Android";
     private static final String REWARD_ID = "BP_Rewarded_Android";
+    private boolean adsReady = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
         try {
-            UnityAds.initialize(getApplicationContext(), GAME_ID, false, new IUnityAdsInitializationListener() {
-                @Override public void onInitializationComplete() { loadAds(); }
-                @Override public void onInitializationFailed(UnityAds.UnityAdsInitializationError err, String msg) {}
-            });
+            if (!adsReady) {
+                adsReady = true;
+                UnityAds.initialize(getApplicationContext(), GAME_ID, false, new IUnityAdsInitializationListener() {
+                    @Override public void onInitializationComplete() { loadAds(); }
+                    @Override public void onInitializationFailed(UnityAds.UnityAdsInitializationError err, String msg) {}
+                });
+            }
             if (this.bridge != null && this.bridge.getWebView() != null) {
                 this.bridge.getWebView().addJavascriptInterface(new Object() {
                     @JavascriptInterface
@@ -33,7 +42,7 @@ public class MainActivity extends BridgeActivity {
                                     @Override public void onUnityAdsShowClick(String p) {}
                                     @Override public void onUnityAdsShowComplete(String p, UnityAds.UnityAdsShowCompletionState s) { loadAds(); }
                                 });
-                            } catch (Exception ignored) {}
+                            } catch (Throwable ignored) {}
                         });
                     }
                     @JavascriptInterface
@@ -46,12 +55,12 @@ public class MainActivity extends BridgeActivity {
                                     @Override public void onUnityAdsShowClick(String p) {}
                                     @Override public void onUnityAdsShowComplete(String p, UnityAds.UnityAdsShowCompletionState s) { loadAds(); }
                                 });
-                            } catch (Exception ignored) {}
+                            } catch (Throwable ignored) {}
                         });
                     }
                 }, "AndroidAds");
             }
-        } catch (Exception ignored) {}
+        } catch (Throwable ignored) {}
     }
 
     private void loadAds() {
@@ -64,6 +73,6 @@ public class MainActivity extends BridgeActivity {
                 @Override public void onUnityAdsAdLoaded(String p) {}
                 @Override public void onUnityAdsFailedToLoad(String p, UnityAds.UnityAdsLoadError e, String m) {}
             });
-        } catch (Exception ignored) {}
+        } catch (Throwable ignored) {}
     }
 }
