@@ -1,0 +1,22 @@
+name: Build Release APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Build & Sign APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks app/yamraj-key.jks --ks-pass pass:123456 --out app/build/outputs/apk/release/YamrajSoulRunner-Release.apk app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YamrajSoulRunner-Release-APK
+          path: android/app/build/outputs/apk/release/YamrajSoulRunner-Release.apk
