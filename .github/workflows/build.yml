@@ -13,6 +13,8 @@ jobs:
         working-directory: android
         run: |
           npm install --prefix ..
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          for f in app/src/main/res/mipmap-*dpi/*.png; do convert "$f" PNG32:"$f"; done
           chmod +x gradlew
           ./gradlew assembleRelease
           $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks app/yamraj-key.jks --ks-pass pass:123456 --out app/build/outputs/apk/release/YamrajSoulRunner-Release.apk app/build/outputs/apk/release/app-release-unsigned.apk
