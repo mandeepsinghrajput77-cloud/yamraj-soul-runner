@@ -16,48 +16,54 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        UnityAds.initialize(getApplicationContext(), GAME_ID, false, new IUnityAdsInitializationListener() {
-            @Override
-            public void onInitializationComplete() {
-                loadAds();
+        try {
+            UnityAds.initialize(getApplicationContext(), GAME_ID, false, new IUnityAdsInitializationListener() {
+                @Override public void onInitializationComplete() { loadAds(); }
+                @Override public void onInitializationFailed(UnityAds.UnityAdsInitializationError err, String msg) {}
+            });
+            if (this.bridge != null && this.bridge.getWebView() != null) {
+                this.bridge.getWebView().addJavascriptInterface(new Object() {
+                    @JavascriptInterface
+                    public void showInterstitial() {
+                        runOnUiThread(() -> {
+                            try {
+                                UnityAds.show(MainActivity.this, INTER_ID, new IUnityAdsShowListener() {
+                                    @Override public void onUnityAdsShowFailure(String p, UnityAds.UnityAdsShowError e, String m) { loadAds(); }
+                                    @Override public void onUnityAdsShowStart(String p) {}
+                                    @Override public void onUnityAdsShowClick(String p) {}
+                                    @Override public void onUnityAdsShowComplete(String p, UnityAds.UnityAdsShowCompletionState s) { loadAds(); }
+                                });
+                            } catch (Exception ignored) {}
+                        });
+                    }
+                    @JavascriptInterface
+                    public void showRewarded() {
+                        runOnUiThread(() -> {
+                            try {
+                                UnityAds.show(MainActivity.this, REWARD_ID, new IUnityAdsShowListener() {
+                                    @Override public void onUnityAdsShowFailure(String p, UnityAds.UnityAdsShowError e, String m) { loadAds(); }
+                                    @Override public void onUnityAdsShowStart(String p) {}
+                                    @Override public void onUnityAdsShowClick(String p) {}
+                                    @Override public void onUnityAdsShowComplete(String p, UnityAds.UnityAdsShowCompletionState s) { loadAds(); }
+                                });
+                            } catch (Exception ignored) {}
+                        });
+                    }
+                }, "AndroidAds");
             }
-            @Override
-            public void onInitializationFailed(UnityAds.UnityAdsInitializationError err, String msg) {}
-        });
-        this.bridge.getWebView().addJavascriptInterface(new Object() {
-            @JavascriptInterface
-            public void showInterstitial() {
-                runOnUiThread(() -> {
-                    UnityAds.show(MainActivity.this, INTER_ID, new IUnityAdsShowListener() {
-                        @Override public void onUnityAdsShowFailure(String p, UnityAds.UnityAdsShowError e, String m) { loadAds(); }
-                        @Override public void onUnityAdsShowStart(String p) {}
-                        @Override public void onUnityAdsShowClick(String p) {}
-                        @Override public void onUnityAdsShowComplete(String p, UnityAds.UnityAdsShowCompletionState s) { loadAds(); }
-                    });
-                });
-            }
-            @JavascriptInterface
-            public void showRewarded() {
-                runOnUiThread(() -> {
-                    UnityAds.show(MainActivity.this, REWARD_ID, new IUnityAdsShowListener() {
-                        @Override public void onUnityAdsShowFailure(String p, UnityAds.UnityAdsShowError e, String m) { loadAds(); }
-                        @Override public void onUnityAdsShowStart(String p) {}
-                        @Override public void onUnityAdsShowClick(String p) {}
-                        @Override public void onUnityAdsShowComplete(String p, UnityAds.UnityAdsShowCompletionState s) { loadAds(); }
-                    });
-                });
-            }
-        }, "AndroidAds");
+        } catch (Exception ignored) {}
     }
 
     private void loadAds() {
-        UnityAds.load(INTER_ID, new IUnityAdsLoadListener() {
-            @Override public void onUnityAdsAdLoaded(String p) {}
-            @Override public void onUnityAdsFailedToLoad(String p, UnityAds.UnityAdsLoadError e, String m) {}
-        });
-        UnityAds.load(REWARD_ID, new IUnityAdsLoadListener() {
-            @Override public void onUnityAdsAdLoaded(String p) {}
-            @Override public void onUnityAdsFailedToLoad(String p, UnityAds.UnityAdsLoadError e, String m) {}
-        });
+        try {
+            UnityAds.load(INTER_ID, new IUnityAdsLoadListener() {
+                @Override public void onUnityAdsAdLoaded(String p) {}
+                @Override public void onUnityAdsFailedToLoad(String p, UnityAds.UnityAdsLoadError e, String m) {}
+            });
+            UnityAds.load(REWARD_ID, new IUnityAdsLoadListener() {
+                @Override public void onUnityAdsAdLoaded(String p) {}
+                @Override public void onUnityAdsFailedToLoad(String p, UnityAds.UnityAdsLoadError e, String m) {}
+            });
+        } catch (Exception ignored) {}
     }
 }
