@@ -12,6 +12,7 @@ jobs:
       - name: Build & Sign APK
         working-directory: android
         run: |
+          npm install --prefix ..
           chmod +x gradlew
           ./gradlew assembleRelease
           $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks app/yamraj-key.jks --ks-pass pass:123456 --out app/build/outputs/apk/release/YamrajSoulRunner-Release.apk app/build/outputs/apk/release/app-release-unsigned.apk
